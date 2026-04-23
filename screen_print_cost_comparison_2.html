@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screen Print Cost Comparison</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; padding: 2rem 1rem; }
+  .container { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 500; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 13px; color: #666; margin-bottom: 1.5rem; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .control-group label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+  select, input[type=number] {
+    width: 100%; padding: 8px 10px; font-size: 14px;
+    border: 1px solid #ddd; border-radius: 8px; background: #fff;
+    outline: none; appearance: none;
+  }
+  select:focus, input:focus { border-color: #999; }
+  .toggle-row { display: flex; gap: 8px; }
+  .toggle-btn {
+    flex: 1; padding: 8px; font-size: 12px;
+    border: 1px solid #ddd; border-radius: 8px;
+    background: #fff; color: #1a1a1a; cursor: pointer; text-align: center;
+  }
+  .toggle-btn.active { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; font-weight: 500; }
+  .color-row { display: grid; gap: 12px; margin-bottom: 1.5rem; }
+  .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .vendor-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 1rem 1.25rem; }
+  .vendor-card.best { border: 2px solid #22c55e; }
+  .best-badge { display: inline-block; background: #dcfce7; color: #15803d; font-size: 11px; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; }
+  .vendor-name { font-size: 13px; font-weight: 500; color: #666; margin-bottom: 4px; }
+  .unit-price { font-size: 26px; font-weight: 500; color: #1a1a1a; }
+  .unit-label { font-size: 12px; color: #888; }
+  .breakdown { margin-top: 4px; font-size: 11px; color: #aaa; font-style: italic; }
+  .total-line { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; font-size: 13px; color: #666; }
+  .total-line strong { color: #1a1a1a; font-weight: 500; }
+  .next-break { margin-top: 6px; padding: 6px 8px; background: #f5f5f3; border-radius: 6px; font-size: 11px; color: #666; line-height: 1.6; }
+  .next-break .break-qty { font-weight: 500; color: #1a1a1a; }
+  .worth-label { font-size: 11px; font-weight: 500; margin-top: 5px; }
+  .worth-label.yes { color: #1d4ed8; }
+  .worth-label.no { color: #dc2626; }
+  .savings-line { font-size: 11px; color: #888; margin-top: 2px; }
+  .savings-line .amt { font-weight: 500; color: #15803d; }
+  .savings-line .over { font-weight: 500; color: #dc2626; }
+  .na { font-size: 18px; color: #bbb; }
+  @media (max-width: 540px) {
+    .results { grid-template-columns: 1fr 1fr; }
+    .controls { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Screen print cost comparison</h1>
+  <p class="subtitle">Pops · Hollywood · Franklinton · Inkline · Rising Moon · Bolder</p>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Quantity</label>
+      <input type="number" id="qty" value="65" min="1" max="9999" />
+    </div>
+    <div class="control-group">
+      <label>Print location</label>
+      <div class="toggle-row">
+        <div class="toggle-btn active" id="btn-front" onclick="setLocation('front')">Front</div>
+        <div class="toggle-btn" id="btn-fb-same" onclick="setLocation('fb-same')">F+B Same</div>
+        <div class="toggle-btn" id="btn-fb-diff" onclick="setLocation('fb-diff')">F+B Different</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="color-row" id="color-row">
+    <div class="control-group">
+      <label id="front-label">Color count</label>
+      <select id="colors-front">
+        <option value="1">1 Color</option>
+        <option value="2">2 Color</option>
+        <option value="3" selected>3 Color</option>
+        <option value="4">4 Color</option>
+        <option value="5">5 Color</option>
+        <option value="6">6 Color</option>
+        <option value="7">7 Color</option>
+        <option value="8">8 Color</option>
+        <option value="9">9 Color</option>
+        <option value="10">10 Color</option>
+      </select>
+    </div>
+    <div class="control-group" id="back-group" style="display:none;">
+      <label>Back color count</label>
+      <select id="colors-back">
+        <option value="1">1 Color</option>
+        <option value="2">2 Color</option>
+        <option value="3">3 Color</option>
+        <option value="4" selected>4 Color</option>
+        <option value="5">5 Color</option>
+        <option value="6">6 Color</option>
+        <option value="7">7 Color</option>
+        <option value="8">8 Color</option>
+        <option value="9">9 Color</option>
+        <option value="10">10 Color</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results" id="results"></div>
+</div>
+
+<script>
+let printLocation = 'front';
+
+function setLocation(loc) {
+  printLocation = loc;
+  document.getElementById('btn-front').classList.toggle('active', loc === 'front');
+  document.getElementById('btn-fb-same').classList.toggle('active', loc === 'fb-same');
+  document.getElementById('btn-fb-diff').classList.toggle('active', loc === 'fb-diff');
+  document.getElementById('front-label').textContent = loc === 'fb-diff' ? 'Front color count' : 'Color count';
+  document.getElementById('back-group').style.display = loc === 'fb-diff' ? 'block' : 'none';
+  document.getElementById('color-row').style.gridTemplateColumns = loc === 'fb-diff' ? '1fr 1fr' : '1fr';
+  calc();
+}
+
+const vendors = [
+  {
+    name: "Pops",
+    breaks: [24, 48, 75, 150, 301, 500],
+    pricing: {
+      1:  [2.78, 2.18, 1.54, 1.17, 0.91, 0.75],
+      2:  [4.18, 3.00, 2.04, 1.47, 1.11, 0.92],
+      3:  [5.39, 3.61, 2.54, 1.79, 1.29, 1.07],
+      4:  [6.57, 4.20, 3.04, 2.11, 1.51, 1.23],
+      5:  [7.69, 4.93, 3.49, 2.41, 1.72, 1.38],
+      6:  [9.03, 5.48, 4.03, 2.75, 1.94, 1.37],
+      7:  [10.25, 6.10, 4.53, 3.07, 2.15, 1.71],
+      8:  [11.48, 6.73, 3.43, 3.39, 2.37, 1.63],
+    },
+    getPrice(colors, qty) {
+      const p = this.pricing[colors];
+      if (!p) return null;
+      let idx = 0;
+      for (let i = 0; i < this.breaks.length; i++) { if (qty >= this.breaks[i]) idx = i; }
+      return p[idx];
+    },
+    getNextBreak(qty) {
+      for (let i = 0; i < this.breaks.length; i++) { if (qty < this.breaks[i]) return this.breaks[i]; }
+      return null;
+    }
+  },
+  {
+    name: "Hollywood",
+    breaks: [24, 48, 72, 200, 500, 1000],
+    pricing: {
+      1:  [null, 2.00, 1.07, 0.80, 0.90, 0.78],
+      2:  [null, 2.99, 1.20, 0.94, 0.85, 0.73],
+      3:  [null, 4.34, 1.27, 1.00, 0.93, 0.80],
+      4:  [null, 4.67, 1.38, 1.14, 1.04, 0.91],
+      5:  [null, 6.65, 1.59, 1.28, 1.09, 0.97],
+      6:  [null, 8.65, 1.81, 1.50, 1.26, 1.04],
+      7:  [null, null, 2.03, 1.72, 1.42, 1.15],
+      8:  [null, null, 2.25, 1.94, 1.59, 1.31],
+      9:  [null, null, 2.47, 2.16, 1.75, 1.48],
+      10: [null, null, 2.69, 2.38, 1.92, 1.64],
+    },
+    getPrice(colors, qty) {
+      const p = this.pricing[colors];
+      if (!p) return null;
+      let idx = 0;
+      for (let i = 0; i < this.breaks.length; i++) { if (qty >= this.breaks[i]) idx = i; }
+      return p[idx] || null;
+    },
+    getNextBreak(qty) {
+      for (let i = 0; i < this.breaks.length; i++) { if (qty < this.breaks[i]) return this.breaks[i]; }
+      return null;
+    }
+  },
+  {
+    name: "Franklinton",
+    breaks: [36, 48, 72, 200, 500, 1000],
+    pricing: {
+      1:  [3.00, 2.00, 1.55, 0.93, 0.89, null],
+      2:  [3.50, 2.40, 1.85, 1.05, 1.00, null],
+      3:  [4.10, 3.00, 2.25, 1.20, 1.10, null],
+      4:  [4.70, 3.50, 2.65, 1.35, 1.03, null],
+      5:  [5.30, 4.00, 3.05, 1.50, 1.30, null],
+      6:  [4.20, 4.20, 3.30, 1.85, 1.65, 1.25],
+      7:  [5.65, 4.45, 3.55, 2.50, 2.00, 1.45],
+      8:  [4.70, 4.70, 3.80, 2.75, 2.25, 1.75],
+      9:  [4.95, 4.95, 4.05, 3.00, 2.50, 2.00],
+    },
+    getPrice(colors, qty) {
+      const p = this.pricing[colors];
+      if (!p) return null;
+      if (qty < this.breaks[0]) return null;
+      let idx = 0;
+      for (let i = 0; i < this.breaks.length; i++) { if (qty >= this.breaks[i]) idx = i; }
+      return p[idx] || null;
+    },
+    getNextBreak(qty) {
+      for (let i = 0; i < this.breaks.length; i++) { if (qty < this.breaks[i]) return this.breaks[i]; }
+      return null;
+    }
+  },
+  {
+    name: "Inkline",
+    breaks: [24, 48, 72, 100, 150, 200],
+    pricing: {
+      1: [2.92, 2.02, 1.72, 1.55, 1.40, 1.33],
+      2: [4.80, 2.99, 2.39, 2.05, 1.76, 1.62],
+      3: [6.67, 3.96, 3.06, 2.55, 2.12, 1.90],
+      4: [8.55, 4.94, 3.73, 3.06, 2.48, 2.19],
+      5: [10.43, 5.91, 4.40, 3.56, 2.84, 2.48],
+      6: [12.30, 6.88, 5.08, 4.07, 3.20, 2.76],
+      7: [14.18, 7.86, 5.75, 4.57, 3.20, 2.76],
+      8: [16.05, 8.83, 6.42, 5.07, 3.92, 3.34],
+    },
+    getPrice(colors, qty) {
+      const p = this.pricing[colors];
+      if (!p) return null;
+      let idx = 0;
+      for (let i = 0; i < this.breaks.length; i++) { if (qty >= this.breaks[i]) idx = i; }
+      return p[idx];
+    },
+    getNextBreak(qty) {
+      for (let i = 0; i < this.breaks.length; i++) { if (qty < this.breaks[i]) return this.breaks[i]; }
+      return null;
+    }
+  },
+  {
+    name: "Rising Moon",
+    breaks: [24, 51, 101, 201, 401, 801],
+    pricing: {
+      1: [2.25, 1.76, 1.53, 1.36, 0.89, 0.80],
+      2: [3.23, 2.47, 2.13, 1.88, 1.33, 1.19],
+      3: [4.21, 3.18, 2.73, 2.40, 1.77, 1.58],
+      4: [5.19, 3.89, 3.33, 2.92, 2.21, 1.97],
+      5: [6.17, 4.60, 3.93, 3.44, 2.65, 2.36],
+    },
+    getPrice(colors, qty) {
+      const p = this.pricing[colors];
+      if (!p) return null;
+      let idx = 0;
+      for (let i = 0; i < this.breaks.length; i++) { if (qty >= this.breaks[i]) idx = i; }
+      return p[idx];
+    },
+    getNextBreak(qty) {
+      for (let i = 0; i < this.breaks.length; i++) { if (qty < this.breaks[i]) return this.breaks[i]; }
+      return null;
+    }
+  },
+  {
+    name: "Bolder",
+    breaks: [24, 48, 72, 144, 500, 1000],
+    pricing: {
+      1: [2.25, 1.55, 1.25, 1.15, 1.05, 0.75],
+      2: [3.00, 2.25, 1.50, 1.40, 1.30, 1.00],
+      3: [3.75, 3.00, 2.25, 1.65, 1.55, 1.15],
+      4: [4.50, 3.25, 2.50, 2.20, 2.10, 1.30],
+      5: [5.25, 4.50, 3.25, 3.00, 2.50, 1.45],
+      6: [6.00, 5.25, 4.00, 3.75, 3.00, 1.50],
+      7: [6.75, 6.00, 4.75, 4.50, 3.50, 1.55],
+    },
+    getPrice(colors, qty) {
+      const p = this.pricing[colors];
+      if (!p) return null;
+      let idx = 0;
+      for (let i = 0; i < this.breaks.length; i++) { if (qty >= this.breaks[i]) idx = i; }
+      return p[idx];
+    },
+    getNextBreak(qty) {
+      for (let i = 0; i < this.breaks.length; i++) { if (qty < this.breaks[i]) return this.breaks[i]; }
+      return null;
+    }
+  }
+];
+
+function getUnitPrice(v, colorsFront, colorsBack, qty) {
+  const front = v.getPrice(colorsFront, qty);
+  if (front === null) return null;
+  if (printLocation === 'front') return front;
+  if (printLocation === 'fb-same') return +(front * 2).toFixed(2);
+  const back = v.getPrice(colorsBack, qty);
+  if (back === null) return null;
+  return +(front + back).toFixed(2);
+}
+
+function calc() {
+  const qty = parseInt(document.getElementById('qty').value) || 1;
+  const colorsFront = parseInt(document.getElementById('colors-front').value);
+  const colorsBack = parseInt(document.getElementById('colors-back').value);
+
+  const prices = vendors.map(v => {
+    const unit = getUnitPrice(v, colorsFront, colorsBack, qty);
+    if (unit === null) return null;
+    const front = v.getPrice(colorsFront, qty);
+    let breakdown = null;
+    if (printLocation === 'fb-same') breakdown = `$${front.toFixed(2)} × 2`;
+    if (printLocation === 'fb-diff') {
+      const back = v.getPrice(colorsBack, qty);
+      breakdown = `$${front.toFixed(2)} front + $${back.toFixed(2)} back`;
+    }
+    return { unit, breakdown };
+  });
+
+  const totals = prices.map(p => p ? +(p.unit * qty).toFixed(2) : null);
+  const validTotals = totals.filter(t => t !== null);
+  const minTotal = validTotals.length ? Math.min(...validTotals) : null;
+
+  document.getElementById('results').innerHTML = vendors.map((v, i) => {
+    const p = prices[i];
+    const t = totals[i];
+    const isBest = t !== null && t === minTotal;
+
+    let nextBreakHtml = '';
+    if (p !== null) {
+      const nextQty = v.getNextBreak(qty);
+      if (nextQty) {
+        const nextUnit = getUnitPrice(v, colorsFront, colorsBack, nextQty);
+        if (nextUnit !== null && nextUnit < p.unit) {
+          const nextTotal = +(nextUnit * nextQty).toFixed(2);
+          const worthIt = nextTotal <= t;
+          const diff = +(Math.abs(nextTotal - t)).toFixed(2);
+          const savingsLine = worthIt
+            ? `saves <span class="amt">$${diff.toFixed(2)}</span> vs your current total`
+            : `costs <span class="over">$${diff.toFixed(2)}</span> more vs your current total`;
+          nextBreakHtml = `
+            <div class="next-break">
+              At <span class="break-qty">${nextQty} units</span>: $${nextUnit.toFixed(2)}/unit · $${nextTotal.toLocaleString('en-US', {minimumFractionDigits:2})} total
+            </div>
+            <div class="worth-label ${worthIt ? 'yes' : 'no'}">${worthIt ? '→ Consider Bumping Up' : '✗ Not Worth Bumping'}</div>
+            <div class="savings-line">${savingsLine}</div>`;
+        }
+      }
+    }
+
+    return `<div class="vendor-card${isBest ? ' best' : ''}">
+      ${isBest ? '<span class="best-badge">Lowest total</span>' : ''}
+      <div class="vendor-name">${v.name}</div>
+      ${p !== null ? `
+        <div class="unit-price">$${p.unit.toFixed(2)}</div>
+        <div class="unit-label">per piece</div>
+        ${p.breakdown ? `<div class="breakdown">${p.breakdown}</div>` : ''}
+        <div class="total-line">Total: <strong>$${t.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</strong> for ${qty} pcs</div>
+        ${nextBreakHtml}
+      ` : `<div class="na">N/A</div><div class="unit-label">Outside range</div>`}
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('qty').addEventListener('input', calc);
+document.getElementById('colors-front').addEventListener('change', calc);
+document.getElementById('colors-back').addEventListener('change', calc);
+calc();
+</script>
+</body>
+</html>
